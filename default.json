@@ -39,7 +39,8 @@
       "enabled": false
     },
     {
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest", "lockFileMaintenance"],
+      // pinDigest = 给已有版本补 digest,和 pin / digest 不是同一个 updateType
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "lockFileMaintenance"],
       "automerge": true
     }
   ]
