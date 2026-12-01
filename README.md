@@ -42,14 +42,16 @@
 }
 ```
 
-其他常用覆盖:`"minimumReleaseAge": null`(不等冷静期)、`"dependencyDashboard": true`、`"platformAutomerge": false`。
+其他常用覆盖:`"minimumReleaseAge": null`(不等冷静期)、`"dependencyDashboard": false`、`"platformAutomerge": false`。
 
 ## 当前 preset 的几个已知副作用
 
-- `minimumReleaseAge: 14 days`:新版本 PR 会立刻创建,只是等满 14 天才自动合并(`prCreation` 默认 `immediate`,冷静期只挡 automerge)。npm 是例外,preset 内置 3 天冷静期;安全修复(`vulnerabilityAlerts`)不等冷静期,是上游默认行为。
+- `minimumReleaseAge: 14 days`:新版本满 14 天才进 PR 并自动合并。npm 是例外,preset 内置 3 天冷静期;安全修复(`vulnerabilityAlerts`)不等冷静期,是上游默认行为。
+  没满期的版本列在 dependency dashboard 的 Pending 列里。
 - `config:best-practices` 带来 GitHub Actions / Docker digest pin、devDependencies pin、config migration PR、weekly lockfile maintenance、abandonments 检测。
-- `dependencyDashboard: false` 覆盖了 preset 里的 `:dependencyDashboard`。副作用:下游若用 `prCreation: "approval"` 或 `dependencyDashboardApproval`,PR 永远不会创建,得在自己配置里改回去。
-- `lockFileMaintenance` 也在 automerge 白名单里,锁文件刷新 PR 会自动合。
+- `minimumReleaseAgeBehaviour: timestamp-optional`:冷静期只对有 releaseTimestamp 的更新生效。Renovate 默认是 `timestamp-required`,没有 timestamp 的更新(lock file maintenance、GitHub Actions digest)会被当成永远没满期,`renovate/stability-days` 一直 pending,automerge 永远不触发(2026-09 到 11 月这两类 PR 零合并)。代价:以后哪个 datasource 不给 timestamp,它的版本更新会零等待进来,只有 Renovate 日志里的警告。
+- dependency dashboard 是 preset 默认(`config:recommended` 的 `:dependencyDashboard`),每个 repo 一个看板 issue,列出待处理 PR、Pending 和被跳过的升级;不想要在自己 renovate.json 里关。
+- `lockFileMaintenance` 也在 automerge 白名单里,锁文件刷新 PR 会自动合;它没有 timestamp,不受冷静期约束。
 
 ## 注意
 
