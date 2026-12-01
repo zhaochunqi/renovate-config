@@ -35,6 +35,12 @@
       "enabled": false
     },
     {
+      // pinDigest 冻结的是已在用的 tag,不引入新代码,不等冷静期;
+      // 否则发版比冷静期勤的 action(如 jdx/mise-action@v5)永远 pin 不上
+      "matchUpdateTypes": ["pinDigest"],
+      "minimumReleaseAge": null
+    },
+    {
       // pinDigest = 给已有版本补 digest,和 pin / digest 不是同一个 updateType
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "lockFileMaintenance"],
       "automerge": true
