@@ -53,6 +53,10 @@
 - dependency dashboard 是 preset 默认(`config:recommended` 的 `:dependencyDashboard`),每个 repo 一个看板 issue,列出待处理 PR、Pending 和被跳过的升级;不想要在自己 renovate.json 里关。
 - `lockFileMaintenance` 也在 automerge 白名单里,锁文件刷新 PR 会自动合;它没有 timestamp,不受冷静期约束。
 
+## Python 版本只写一处
+
+Python 版本只放在 `pyproject.toml` 的 `requires-python`,不要同时维护 `.python-version`(Renovate 的 pyenv manager 走 Docker Hub 的 `python` tag,和 `requires-python` 是两个来源、两种写法)或 workflow 里 `setup-uv` 的 `python-version:` 输入(Renovate 不认)。两处不一致时 Renovate 只 bump `requires-python`,`uv lock` 因解释器不匹配直接失败,minor 自动合并被挡住;哪次 lock 碰巧解开了,就会带着错配自动合进去。uv 在没有 `.python-version` 时按 `requires-python` 自己选解释器,CI 里把 `python-version:` 输入删掉即可。先例:`xiaolutech/beancount` bec94c3。
+
 ## 注意
 
 - `default.json` 由 Renovate 用 JSON5 解析器读取,注释和尾逗号合法,编辑器按严格 JSON 报的错可忽略
