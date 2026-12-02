@@ -6,8 +6,8 @@
     "group:allNonMajor"
   ],
   "rangeStrategy": "bump",
-  // 保持 false:Renovate 自己合并,不依赖各 repo 的 "Allow auto-merge" 设置
-  // (26 个 repo 里只有 4 个开着,而 platformAutomerge=false 让这个开关无事可做)。
+  // 保持 false:Renovate 自己合并,不依赖 GitHub 的 "Allow auto-merge"。
+  // 那个开关在 GitHub Free 下只有 public repo 能开,26 个 repo 已统一关掉。
   "platformAutomerge": false,
   "minimumReleaseAge": "14 days",
   // 否则没有 releaseTimestamp 的更新永远卡在冷静期,automerge 永不触发。

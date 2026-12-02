@@ -42,7 +42,7 @@
 }
 ```
 
-其他常用覆盖:`"minimumReleaseAge": null`(不等冷静期)、`"dependencyDashboard": false`、`"platformAutomerge": false`。
+其他常用覆盖:`"minimumReleaseAge": null`(不等冷静期)、`"dependencyDashboard": false`、`"osvVulnerabilityAlerts": false`。
 
 ## 当前 preset 的几个已知副作用
 
