@@ -1,47 +1,41 @@
 {
-  // 本文件由 Renovate 用 JSON5 解析器读取,注释和尾逗号是合法的,
-  // 编辑器按严格 JSON 报的错可以忽略(不用管黄线)。
+  // JSON5:注释和尾逗号合法,编辑器按严格 JSON 报错可忽略。
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:best-practices",
     "group:allNonMajor"
   ],
   "rangeStrategy": "bump",
-  // Renovate 自己合并,不依赖各 repo 的 "Allow auto-merge" 设置。
-  // 保持 false,否则 automergeSchedule 之类的约束不会生效。
+  // 保持 false:Renovate 自己合并,不依赖各 repo 的 "Allow auto-merge" 设置。
   "platformAutomerge": false,
   "minimumReleaseAge": "14 days",
-  // 没有 releaseTimestamp 的更新(lock file maintenance、GitHub Actions digest)
-  // 默认会被当成永远没满期,automerge 永远不触发;详见 README 已知副作用。
+  // 否则没有 releaseTimestamp 的更新永远卡在冷静期,automerge 永不触发。
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "labels": ["dependencies", "renovate"],
   "vulnerabilityAlerts": {
     "labels": ["security"]
-    // 安全修复不等冷静期是上游默认行为(vulnerabilityAlerts 自带 minimumReleaseAge: null),
-    // 不需要在这里显式写
   },
-  // automerge 只给非 major,major 升级留 PR 人工审
+  // automerge 只给非 major,major 留人工审。
   "packageRules": [
     {
-      // 只禁 npm 里的 node 包;Docker node 镜像和 engines/.nvmrc 照常更新
+      // 只挡 npm manager 里的 node,也就是 package.json 的 engines.node;
+      // Docker node 镜像和 .nvmrc 属于别的 manager,照常更新。
       "matchManagers": ["npm"],
       "matchDepNames": ["node"],
       "enabled": false
     },
     {
-      // peer 依赖只挡 breaking 的 major/minor,patch(常是别人的兼容修复)照常更新
+      // peer 依赖只挡 breaking 的 major/minor。
       "matchDepTypes": ["peerDependencies"],
       "matchUpdateTypes": ["major", "minor"],
       "enabled": false
     },
     {
-      // pinDigest 冻结的是已在用的 tag,不引入新代码,不等冷静期;
-      // 否则发版比冷静期勤的 action(如 jdx/mise-action@v5)永远 pin 不上
+      // pinDigest 冻结的是已在用的 tag,不引入新代码,不必等冷静期。
       "matchUpdateTypes": ["pinDigest"],
       "minimumReleaseAge": null
     },
     {
-      // pinDigest = 给已有版本补 digest,和 pin / digest 不是同一个 updateType
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "lockFileMaintenance"],
       "automerge": true
     }
