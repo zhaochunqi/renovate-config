@@ -1,6 +1,6 @@
 # renovate-config
 
-所有 repo 共享的 Renovate preset。配置的唯一事实来源是 `default.json`,改配置只改这一个文件,所有引用它的 repo 下次 Renovate 运行时自动生效。
+所有 repo 共享的 Renovate preset。配置的唯一事实来源是 `default.json`,改配置只改这一个文件,所有引用它的 repo 下次 Renovate 运行时自动生效。为什么这一层只留这么几条、哪些东西是故意不配的,见 [`docs/adr/`](docs/adr/)。
 
 ## 使用方式(新 repo 接入)
 
