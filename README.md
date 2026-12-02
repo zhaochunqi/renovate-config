@@ -54,7 +54,7 @@
 - `lockFileMaintenance` 也在 automerge 白名单里,锁文件刷新 PR 会自动合;它没有 timestamp,不受冷静期约束。
 - `osvVulnerabilityAlerts: true`:安全更新改从 OSV 离线库查,不依赖 GitHub 的 Dependabot alerts。
   背景:26 个 extends 本 preset 的 repo 里,只有 5 个开了 Dependabot alerts(`gh api repos/<owner>/<repo>/vulnerability-alerts` 返 204),另外 21 个返 404——在没开的 repo 上,`vulnerabilityAlerts` 一条都拿不到,"安全修复不等冷静期"从来没生效过。
-  代价/边界:只覆盖直接依赖,且只对 npm / pypi / go / cargo / maven 等有 OSV 数据的 datasource 生效;命中的更新是 security 更新,会打断冷静期,又因为 updateType 是 minor/patch,会顺着 automerge 规则自动合。
+  代价/边界:只覆盖直接依赖,且只对 npm / pypi / go / cargo / maven 等有 OSV 数据的 datasource 生效。命中的 PR 是否跳过冷静期、是否带 `security` 标签,未验证——第一次真的出现安全 PR 时确认一下,再决定要不要显式配 `vulnerabilityAlerts.automerge`。
 
 ## 版本只写一处(Python / Node)
 
