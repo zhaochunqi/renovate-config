@@ -52,10 +52,15 @@
 - `minimumReleaseAgeBehaviour: timestamp-optional`:冷静期只对有 releaseTimestamp 的更新生效。Renovate 默认是 `timestamp-required`,没有 timestamp 的更新(lock file maintenance、GitHub Actions digest)会被当成永远没满期,`renovate/stability-days` 一直 pending,automerge 永远不触发(2026-09 到 11 月这两类 PR 零合并)。代价:以后哪个 datasource 不给 timestamp,它的版本更新会零等待进来,只有 Renovate 日志里的警告。
 - dependency dashboard 是 preset 默认(`config:recommended` 的 `:dependencyDashboard`),每个 repo 一个看板 issue,列出待处理 PR、Pending 和被跳过的升级;不想要在自己 renovate.json 里关。
 - `lockFileMaintenance` 也在 automerge 白名单里,锁文件刷新 PR 会自动合;它没有 timestamp,不受冷静期约束。
+- `osvVulnerabilityAlerts: true`:安全更新改从 OSV 离线库查,不依赖 GitHub 的 Dependabot alerts。
+  背景:26 个 extends 本 preset 的 repo 里,只有 5 个开了 Dependabot alerts(`gh api repos/<owner>/<repo>/vulnerability-alerts` 返 204),另外 21 个返 404——在没开的 repo 上,`vulnerabilityAlerts` 一条都拿不到,"安全修复不等冷静期"从来没生效过。
+  代价/边界:只覆盖直接依赖,且只对 npm / pypi / go / cargo / maven 等有 OSV 数据的 datasource 生效;命中的更新是 security 更新,会打断冷静期,又因为 updateType 是 minor/patch,会顺着 automerge 规则自动合。
 
-## Python 版本只写一处
+## 版本只写一处(Python / Node)
 
 Python 版本只放在 `pyproject.toml` 的 `requires-python`,不要同时维护 `.python-version`(Renovate 的 pyenv manager 走 Docker Hub 的 `python` tag,和 `requires-python` 是两个来源、两种写法)或 workflow 里 `setup-uv` 的 `python-version:` 输入(Renovate 不认)。两处不一致时 Renovate 只 bump `requires-python`,`uv lock` 因解释器不匹配直接失败,minor 自动合并被挡住;哪次 lock 碰巧解开了,就会带着错配自动合进去。uv 在没有 `.python-version` 时按 `requires-python` 自己选解释器,CI 里把 `python-version:` 输入删掉即可。先例:`xiaolutech/beancount` bec94c3。
+
+Node 同理:`engines.node` 归 npm manager 管(Renovate 把 `engines` 读成 depType `engine`、depName `node`),`.nvmrc` 归 nvm manager,Docker 的 `node:XX` 镜像归 docker manager——三个来源,三套写法。2026-12 之前 preset 里有一条 `matchManagers: [npm] + matchDepNames: [node] + enabled: false`,把 `engines.node` 冻住了(注释写的是"engines 照常更新",和实际相反),现已删除。要收窄就显式写 `matchDepTypes: ["engine"]`,别再靠模糊的 depName 匹配。
 
 ## 注意
 
