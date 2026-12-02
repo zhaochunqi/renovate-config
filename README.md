@@ -42,19 +42,29 @@
 }
 ```
 
-其他常用覆盖:`"minimumReleaseAge": null`(不等冷静期)、`"dependencyDashboard": false`、`"osvVulnerabilityAlerts": false`。
+其他常用覆盖:`"minimumReleaseAge": "14 days"`(给自己 repo 加冷静期)、`"dependencyDashboard": false`、`"osvVulnerabilityAlerts": false`。
 
 ## 当前 preset 的几个已知副作用
 
-- `minimumReleaseAge: 14 days`:新版本满 14 天才进 PR 并自动合并。npm 是例外,preset 内置 3 天冷静期;安全修复(`vulnerabilityAlerts`)不等冷静期,是上游默认行为。
-  没满期的版本列在 dependency dashboard 的 Pending 列里。
 - `config:best-practices` 带来 GitHub Actions / Docker digest pin、devDependencies pin、config migration PR、weekly lockfile maintenance、abandonments 检测。
-- `minimumReleaseAgeBehaviour: timestamp-optional`:冷静期只对有 releaseTimestamp 的更新生效。Renovate 默认是 `timestamp-required`,没有 timestamp 的更新(lock file maintenance、GitHub Actions digest)会被当成永远没满期,`renovate/stability-days` 一直 pending,automerge 永远不触发(2026-09 到 11 月这两类 PR 零合并)。代价:以后哪个 datasource 不给 timestamp,它的版本更新会零等待进来,只有 Renovate 日志里的警告。
+- 冷静期只用 preset 自带的那个:**npm 3 天**(`security:minimumReleaseAgeNpm`,理由是不被 npm 72 小时撤回窗口坑)。其他生态(Go、Terraform、Docker、Maven…)在 preset 里没有冷静期,发版即进 PR;想要就自己加 `minimumReleaseAge`。
+  npm 这条还带 `internalChecksFilter: strict`,所以 npm 的更新是"满 3 天才出现",和其他生态的"先取最新的已满期版本"不一样。
+- `minimumReleaseAgeBehaviour: timestamp-optional` 现在是**保险**:唯一生效的冷静期是 npm 的,而那个 preset 自己已经给 lockFileMaintenance / pin / replacement / bump 打了免检。留着它是因为 Renovate 默认的 `timestamp-required` 会把没有 timestamp 的更新(digest、锁文件刷新)当成永远没满期,`renovate/stability-days` 一直 pending、automerge 永不触发——2026-09 到 11 月这两类 PR 就是被这个坑掉的。哪天谁给全局加了 `minimumReleaseAge`,这行就是防线。代价:哪个 datasource 不给 timestamp,它的更新会零等待进来,只有日志里的警告。
 - dependency dashboard 是 preset 默认(`config:recommended` 的 `:dependencyDashboard`),每个 repo 一个看板 issue,列出待处理 PR、Pending 和被跳过的升级;不想要在自己 renovate.json 里关。
-- `lockFileMaintenance` 也在 automerge 白名单里,锁文件刷新 PR 会自动合;它没有 timestamp,不受冷静期约束。
+- `lockFileMaintenance` 也在 automerge 白名单里,锁文件刷新 PR 会自动合;它没有 timestamp,也不受冷静期约束(现在只有 npm 有冷静期)。
 - `osvVulnerabilityAlerts: true`:安全更新改从 OSV 离线库查,不依赖 GitHub 的 Dependabot alerts。
   背景:26 个 extends 本 preset 的 repo 里,只有 5 个开了 Dependabot alerts(`gh api repos/<owner>/<repo>/vulnerability-alerts` 返 204),另外 21 个返 404——在没开的 repo 上,`vulnerabilityAlerts` 一条都拿不到,"安全修复不等冷静期"从来没生效过。
   代价/边界:只覆盖直接依赖,且只对 npm / pypi / go / cargo / maven 等有 OSV 数据的 datasource 生效。命中的 PR 是否跳过冷静期、是否带 `security` 标签,未验证——第一次真的出现安全 PR 时确认一下,再决定要不要显式配 `vulnerabilityAlerts.automerge`。
+
+## 这里故意不配的东西
+
+以下曾经配过或每次都想加,结论是不配,理由写在这免得反复讨论:
+
+- **`group:allNonMajor`(把所有 minor/patch 塞进一个 PR)**:开了就一个 PR 一次 CI,但坏了没法二分,只能整组 revert;拆成按生态分组又要 3~4 倍 PR 和 CI 次数。现在的取舍是**留给 `config:recommended` 自带的 monorepo / recommended 分组**,PR 多一点但每个都能单独合、单独回滚。
+- **全局 `minimumReleaseAge`**:冷静期多久取决于每个 repo 依赖的可信度,不适合在共享 preset 里一刀切。现在是 preset 的 npm 3 天,需要更严的 repo 自己加。
+- **`rangeStrategy: bump`**:顶层写了也基本不生效——devDependencies 被 `:pinDevDependencies` 钉死,prod 依赖用默认的 `replace` 更符合"跟上游范围走"。
+- **`matchDepTypes: [peerDependencies]` 挡 major/minor**:会把 peer 依赖的安全修复一起挡掉,省下的噪音不值。
+- **`labels` / `vulnerabilityAlerts.labels`**:默认 `dependencies` 标签够用,自己再列一遍只会让安全 PR 丢掉基础标签。
 
 ## 版本只写一处(Python / Node)
 

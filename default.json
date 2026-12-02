@@ -1,36 +1,16 @@
 {
   // JSON5:注释和尾逗号合法,编辑器按严格 JSON 报错可忽略。
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:best-practices",
-    "group:allNonMajor"
-  ],
-  "rangeStrategy": "bump",
-  // 保持 false:Renovate 自己合并,不依赖 GitHub 的 "Allow auto-merge"。
-  // 那个开关在 GitHub Free 下只有 public repo 能开,26 个 repo 已统一关掉。
+  "extends": ["config:best-practices"],
+  // 保持 false:合并交给 Renovate 自己做,不依赖 GitHub 的 "Allow auto-merge"
+  // (GitHub Free 下只有 public repo 能开,26 个 repo 已统一关掉)。
   "platformAutomerge": false,
-  "minimumReleaseAge": "14 days",
-  // 否则没有 releaseTimestamp 的更新永远卡在冷静期,automerge 永不触发。
+  // 保险:哪天再加 minimumReleaseAge,没有 timestamp 的更新才不会永远 pending。
   "minimumReleaseAgeBehaviour": "timestamp-optional",
-  // 26 个 repo 里有 21 个没开 GitHub 的 Dependabot alerts,不配这个它们拿不到安全更新。
+  // GitHub 的 Dependabot alerts 有 21/26 个 repo 没开,不走 OSV 它们拿不到安全更新。
   "osvVulnerabilityAlerts": true,
-  "labels": ["dependencies", "renovate"],
-  "vulnerabilityAlerts": {
-    "labels": ["security"]
-  },
   // automerge 只给非 major,major 留人工审。
   "packageRules": [
-    {
-      // peer 依赖只挡 breaking 的 major/minor。
-      "matchDepTypes": ["peerDependencies"],
-      "matchUpdateTypes": ["major", "minor"],
-      "enabled": false
-    },
-    {
-      // pinDigest 冻结的是已在用的 tag,不引入新代码,不必等冷静期。
-      "matchUpdateTypes": ["pinDigest"],
-      "minimumReleaseAge": null
-    },
     {
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "lockFileMaintenance"],
       "automerge": true
