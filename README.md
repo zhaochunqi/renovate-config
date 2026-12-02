@@ -22,12 +22,14 @@
 
 改 `default.json` **不是立刻生效**的:Renovate 下次运行(通常几小时内,或被 webhooks 触发)时才会拉取新版本。在此之前下游 repo 仍按旧 preset 跑。
 
+因为 preset 里配了 `schedule`(见下),这个「下次运行」实际落在下个周一凌晨的窗口内,所以改 preset 最多要等一周才在全量 repo 上生效。调试时别拿「改完没动静」当没生效。
+
 ## 改配置的规矩
 
 | 风险 | 例子 |
 | --- | --- |
 | 低 | 注释、`labels`、加 `automerge` 的 update type |
-| 高 | 增删 `automerge` 规则、动 `platformAutomerge`、`enabled: false`、删 `extends` |
+| 高 | 增删 `automerge` 规则、动 `platformAutomerge`、`enabled: false`、删 `extends`、改 `schedule` / `timezone` |
 
 高风险改动:先在一个 repo 上验证,再合到 main;commit message 里写清会影响哪些下游行为。
 
@@ -45,6 +47,12 @@
 其他常用覆盖:`"minimumReleaseAge": null`(不等冷静期)、`"dependencyDashboard": false`、`"platformAutomerge": false`。
 
 ## 当前 preset 的几个已知副作用
+
+- `schedule: ["* 0-3 * * 1"]` + `timezone: Asia/Shanghai`:只在周一 00:00-03:59 建 PR / 改分支,一周一次窗口。
+  - 这不是「调度器」,只是过滤器:Renovate 照样每小时被唤醒,窗口外什么都不做。窗口内最多 4 次尝试(00/01/02/03 点各一次),不是每分钟一次,也不会重复开同一个 PR。
+  - cron 的 minutes 位必须是 `*`,Renovate 不支持分钟粒度,写 `0 3 * * 1` 这种会被当成「必须在 03:00 那一分钟正好跑」,大概率永远不匹配。
+  - 带来的连锁:一个版本满 14 天冷静期如果正好在周一 04:00 之后,得等下一个周一;PR 在 03:50 之后建、CI 到 04:05 才绿的,automerge 也顺延到下周一。
+  - 想在自己 repo 里放宽,覆盖 `schedule` 即可(例如 `["* * * * *"]`)。
 
 - `minimumReleaseAge: 14 days`:新版本满 14 天才进 PR 并自动合并。npm 是例外,preset 内置 3 天冷静期;安全修复(`vulnerabilityAlerts`)不等冷静期,是上游默认行为。
   没满期的版本列在 dependency dashboard 的 Pending 列里。

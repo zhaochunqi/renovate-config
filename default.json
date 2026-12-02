@@ -6,6 +6,13 @@
     "config:best-practices",
     "group:allNonMajor"
   ],
+  // 只在周一 00:00-03:59(Asia/Shanghai)建 PR,其他时间 Renovate 跳过本 repo。
+  // schedule 是过滤器不是触发器:托管版 Renovate 大约每小时跑一次,所以这个 4 小时窗口
+  // 里最多 4 次尝试,不是“每分钟跑一次”——cron 的 minutes 必须写 *,
+  // Renovate 不支持分钟粒度(官方文档 schedule 一节)。
+  // 窗口留满 4 小时也是官方建议:窗口再窄,整个周一可能一次都没跑到,更新顺延一周。
+  "timezone": "Asia/Shanghai",
+  "schedule": ["* 0-3 * * 1"],
   "rangeStrategy": "bump",
   // Renovate 自己合并,不依赖各 repo 的 "Allow auto-merge" 设置。
   // 保持 false,否则 automergeSchedule 之类的约束不会生效。
