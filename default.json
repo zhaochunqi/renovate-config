@@ -5,6 +5,9 @@
   // 保持 false:合并交给 Renovate 自己做,不依赖 GitHub 的 "Allow auto-merge"
   // (GitHub Free 下只有 public repo 能开,26 个 repo 已统一关掉)。
   "platformAutomerge": false,
+  // 合并后不要把落后 PR 一次性全 rebase:每小时最多推 2 个 commit(新建分支 + rebase 共用额度)。
+  // 默认 0 = 不限;automerge 下 rebaseWhen=auto 等价于 behind-base-branch,一合并就全量 rebase。
+  "commitHourlyLimit": 2,
   // 保险:哪天再加 minimumReleaseAge,没有 timestamp 的更新才不会永远 pending。
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   // GitHub 的 Dependabot alerts 有 21/26 个 repo 没开,不走 OSV 它们拿不到安全更新。

@@ -47,6 +47,7 @@
 ## 当前 preset 的几个已知副作用
 
 - `config:best-practices` 带来 GitHub Actions / Docker digest pin、devDependencies pin、config migration PR、weekly lockfile maintenance、abandonments 检测。
+- **每小时最多 2 个 commit(新建分支 + rebase)**:合并一个 PR 后,落后 PR 的 rebase 会摊到后续小时,不会一窝蜂触发 CI。手动 rebase(dashboard / label / checkbox)不受限;新 PR 创建也占这 2 个额度。
 - 冷静期只用 preset 自带的那个:**npm 3 天**(`security:minimumReleaseAgeNpm`,理由是不被 npm 72 小时撤回窗口坑)。其他生态(Go、Terraform、Docker、Maven…)在 preset 里没有冷静期,发版即进 PR;想要就自己加 `minimumReleaseAge`。
   npm 这条还带 `internalChecksFilter: strict`,所以 npm 的更新是"满 3 天才出现",和其他生态的"先取最新的已满期版本"不一样。
 - `minimumReleaseAgeBehaviour: timestamp-optional` 现在是**保险**:唯一生效的冷静期是 npm 的,而那个 preset 自己已经给 lockFileMaintenance / pin / replacement / bump 打了免检。留着它是因为 Renovate 默认的 `timestamp-required` 会把没有 timestamp 的更新(digest、锁文件刷新)当成永远没满期,`renovate/stability-days` 一直 pending、automerge 永不触发——2026-09 到 11 月这两类 PR 就是被这个坑掉的。哪天谁给全局加了 `minimumReleaseAge`,这行就是防线。代价:哪个 datasource 不给 timestamp,它的更新会零等待进来,只有日志里的警告。
